@@ -10,9 +10,30 @@ const app = express();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+const callRoutes = require("./routes/callRoutes");
+
 const orderRoutes = require("./routes/orderRoutes");
 
 app.use("/api/orders", orderRoutes);
+
+const verificationRoutes = require("./routes/verificationRoutes");
+
+app.use("/api", verificationRoutes);
+
+const orderDetailsRoutes = require("./routes/orderDetailsRoutes");
+
+app.use("/api/orders", orderDetailsRoutes);
+
+const cancelOrderRoutes = require("./routes/cancelOrderRoutes");
+
+app.use("/api/orders", cancelOrderRoutes);
+
+const handoffRoutes = require("./routes/handoffRoutes");
+
+app.use("/api", handoffRoutes);
+
+app.use("/api/calls", callRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
