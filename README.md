@@ -57,7 +57,7 @@ aria-ai-voice-agent/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/hritikdubey96/aria-ai-voice-agent.git
 cd aria-ai-voice-agent
 ```
 
