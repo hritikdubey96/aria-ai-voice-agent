@@ -27,7 +27,7 @@ import "./App.css";
 const Vapi = VapiModule.default;
 const vapi = new Vapi(import.meta.env.VITE_VAPI_PUBLIC_KEY);
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://aria-ai-backend-xtkm.onrender.com/api";
 
 const DEFAULT_SETTINGS = {
   speed: 1,
