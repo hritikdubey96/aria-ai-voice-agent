@@ -4,42 +4,66 @@ const router = express.Router();
 
 const Order = require("../models/Order");
 
+// Normalize order ID formats
+const normalizeOrderId = (value) => {
+  const cleaned = String(value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+
+  if (/^ORD\d+$/.test(cleaned)) {
+    return `ORD-${cleaned.slice(3)}`;
+  }
+
+  if (/^\d+$/.test(cleaned)) {
+    return `ORD-${cleaned}`;
+  }
+
+  return null;
+};
+
 // Verify customer identity
 router.post("/verify", async (req, res) => {
   try {
     const { orderId, phoneLast4 } = req.body;
 
-    // Validate input
     if (!orderId || !phoneLast4) {
       return res.status(400).json({
         success: false,
-        message: "Order ID and phone digits are required."
+        message: "Order ID and phone digits are required.",
       });
     }
 
-    if (!/^\d{4}$/.test(phoneLast4)) {
+    const normalizedOrderId = normalizeOrderId(orderId);
+    const normalizedPhone = String(phoneLast4).trim();
+
+    if (!normalizedOrderId) {
       return res.status(400).json({
         success: false,
-        message: "Enter exactly 4 phone digits."
+        message: "Please enter a valid order ID.",
       });
     }
 
-    // Find order
+    if (!/^\d{4}$/.test(normalizedPhone)) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter exactly 4 phone digits.",
+      });
+    }
+
     const order = await Order.findOne({
-      orderId: orderId.trim().toUpperCase(),
-      phone: phoneLast4
+      orderId: normalizedOrderId,
+      phone: normalizedPhone,
     });
 
-    // Reject invalid verification
     if (!order) {
       return res.status(401).json({
         success: false,
-        message: "Verification failed. Please check your details."
+        message: "Verification failed. Please check your details.",
       });
     }
 
-    // Return only necessary information
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       verified: true,
       message: "Customer verified successfully!",
@@ -51,14 +75,15 @@ router.post("/verify", async (req, res) => {
         status: order.status,
         paymentMethod: order.paymentMethod,
         trackingNumber: order.trackingNumber,
-        notes: order.notes
-      }
+        notes: order.notes,
+      },
     });
-
   } catch (error) {
-    res.status(500).json({
+    console.error("Verification Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Verification failed due to a server error."
+      message: "Verification failed due to a server error.",
     });
   }
 });
