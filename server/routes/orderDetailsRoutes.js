@@ -4,31 +4,67 @@ const router = express.Router();
 
 const Order = require("../models/Order");
 
+// Normalize order ID
+const normalizeOrderId = (value) => {
+  const cleaned = String(value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+
+  if (/^ORD\d+$/.test(cleaned)) {
+    return `ORD-${cleaned.slice(3)}`;
+  }
+
+  if (/^\d+$/.test(cleaned)) {
+    return `ORD-${cleaned}`;
+  }
+
+  return null;
+};
+
 // Get order details
 router.post("/details", async (req, res) => {
   try {
     const { orderId, phoneLast4 } = req.body;
 
-    if (!orderId || !/^\d{4}$/.test(phoneLast4 || "")) {
+    if (!orderId || !phoneLast4) {
       return res.status(400).json({
         success: false,
-        message: "Valid order ID and four phone digits are required."
+        message: "Order ID and phone digits are required.",
+      });
+    }
+
+    const normalizedOrderId = normalizeOrderId(orderId);
+
+    if (!normalizedOrderId) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid order ID.",
+      });
+    }
+
+    const normalizedPhone = String(phoneLast4).trim();
+
+    if (!/^\d{4}$/.test(normalizedPhone)) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter exactly 4 phone digits.",
       });
     }
 
     const order = await Order.findOne({
-      orderId: orderId.trim().toUpperCase(),
-      phone: phoneLast4
+      orderId: normalizedOrderId,
+      phone: normalizedPhone,
     });
 
     if (!order) {
       return res.status(401).json({
         success: false,
-        message: "Unable to verify customer."
+        message: "Unable to verify customer.",
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Order details retrieved successfully!",
       order: {
@@ -39,14 +75,15 @@ router.post("/details", async (req, res) => {
         status: order.status,
         paymentMethod: order.paymentMethod,
         trackingNumber: order.trackingNumber,
-        notes: order.notes
-      }
+        notes: order.notes,
+      },
     });
-
   } catch (error) {
-    res.status(500).json({
+    console.error("Get Order Details Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Unable to retrieve order details."
+      message: "Unable to retrieve order details.",
     });
   }
 });
