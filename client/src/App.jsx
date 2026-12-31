@@ -29,6 +29,9 @@ const vapi = new Vapi(import.meta.env.VITE_VAPI_PUBLIC_KEY);
 
 const API_URL = "https://aria-ai-backend-xtkm.onrender.com/api";
 
+// Change this PIN before publishing your frontend.
+const ACCESS_PIN = "2468";
+
 const DEFAULT_SETTINGS = {
   speed: 1,
   tone: "Friendly",
@@ -61,6 +64,9 @@ function App() {
   const [callActive, setCallActive] = useState(false);
   const [muted, setMuted] = useState(false);
   const [status, setStatus] = useState("Ready to help");
+  const [showPinModal, setShowPinModal] = useState(false);
+  const [enteredPin, setEnteredPin] = useState("");
+  const [pinError, setPinError] = useState("");
 
   const [settings, setSettings] = useState(() => {
     try {
@@ -264,6 +270,22 @@ function App() {
     }, 2500);
   };
 
+  // VERIFY PIN AND START CALL
+  const verifyPinAndStartCall = (event) => {
+    event.preventDefault();
+
+    if (enteredPin === ACCESS_PIN) {
+      setShowPinModal(false);
+      setEnteredPin("");
+      setPinError("");
+      startCall();
+      return;
+    }
+
+    setPinError("Incorrect access code. Please try again.");
+    setEnteredPin("");
+  };
+
   // START CALL
   const startCall = async () => {
     try {
@@ -377,7 +399,11 @@ function App() {
               {!callActive ? (
                 <button
                   className="call-button"
-                  onClick={startCall}
+                  onClick={() => {
+                    setEnteredPin("");
+                    setPinError("");
+                    setShowPinModal(true);
+                  }}
                 >
                   <Phone size={20} />
                   Start Conversation
@@ -1057,6 +1083,110 @@ function App() {
           )}
 
         </section>
+      )}
+
+      {/* ACCESS PIN MODAL */}
+      {showPinModal && (
+        <div
+          role="presentation"
+          onClick={() => setShowPinModal(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px",
+            background: "rgba(0, 0, 0, 0.65)",
+          }}
+        >
+          <form
+            onSubmit={verifyPinAndStartCall}
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: "360px",
+              padding: "28px",
+              borderRadius: "18px",
+              background: "#fff",
+              color: "#222",
+              boxShadow: "0 18px 50px rgba(0,0,0,.25)",
+              textAlign: "center",
+            }}
+          >
+            <div style={{ marginBottom: "12px" }}>
+              <Phone size={30} />
+            </div>
+            <h2 style={{ margin: "0 0 8px" }}>Enter Access Code</h2>
+            <p style={{ margin: "0 0 10px", color: "#666" }}>
+              Access is restricted to prevent unauthorized usage and conserve limited AI voice-call credits.
+            </p>
+            <p style={{ margin: "0 0 20px", color: "#666" }}>
+              Enter the code to start a conversation with Aria.
+            </p>
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              value={enteredPin}
+              onChange={(event) => {
+                setEnteredPin(event.target.value);
+                setPinError("");
+              }}
+              placeholder="Access code"
+              aria-label="Access code"
+              style={{
+                boxSizing: "border-box",
+                width: "100%",
+                padding: "13px 14px",
+                border: "1px solid #ccc",
+                borderRadius: "9px",
+                fontSize: "16px",
+                outlineOffset: "2px",
+              }}
+            />
+            {pinError && (
+              <p role="alert" style={{ color: "#d32f2f", margin: "10px 0 0" }}>
+                {pinError}
+              </p>
+            )}
+            <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+              <button
+                type="button"
+                onClick={() => setShowPinModal(false)}
+                style={{
+                  flex: 1,
+                  padding: "12px",
+                  border: "1px solid #ccc",
+                  borderRadius: "9px",
+                  background: "#f5f5f5",
+                  color: "#222",
+                  fontSize: "16px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                style={{
+                  flex: 1,
+                  padding: "12px",
+                  border: "none",
+                  borderRadius: "9px",
+                  background: "#222",
+                  color: "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                Continue
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       {/* FOOTER */}
