@@ -6,7 +6,7 @@ Aria supports English, Hindi and Hinglish, making customer support more accessib
 
 ## Live Demo
 
-**Live Application:** [Open Aria AI Voice Agent](https://aria-ai-voice-agent-iota.vercel.app/)
+**Live Application:** [Open Aria AI Voice Agent](Although the live voice demo is currently unavailable due to limited API credits)
 
 **GitHub Repository:** [aria-ai-voice-agent](https://github.com/hritikdubey96/aria-ai-voice-agent)
 
